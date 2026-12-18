@@ -1,5 +1,6 @@
-:root {
-	color-scheme: light dark;
+:root,
+:root[data-theme="light"] {
+	color-scheme: light;
 	--bg: #faf9f7;
 	--fg: #1a1a1a;
 	--muted: #5c5c5c;
@@ -11,8 +12,19 @@
 	--font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
+:root[data-theme="dark"] {
+	color-scheme: dark;
+	--bg: #141414;
+	--fg: #e8e6e3;
+	--muted: #a3a3a3;
+	--border: #2e2e2e;
+	--link: #9bb7d4;
+	--link-hover: #c5d4e8;
+}
+
 @media (prefers-color-scheme: dark) {
-	:root {
+	:root:not([data-theme="light"]) {
+		color-scheme: dark;
 		--bg: #141414;
 		--fg: #e8e6e3;
 		--muted: #a3a3a3;
@@ -90,6 +102,23 @@ a:hover {
 
 .site-nav a {
 	margin-right: 1.25rem;
+}
+
+.theme-toggle {
+	font: inherit;
+	font-size: 0.9rem;
+	color: var(--link);
+	background: none;
+	border: none;
+	padding: 0;
+	cursor: pointer;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.15em;
+}
+
+.theme-toggle:hover {
+	color: var(--link-hover);
 }
 
 .post-list {

@@ -1,0 +1,16 @@
+<button type="button" class="theme-toggle" data-theme-toggle>
+	深色
+</button>
+
+<script>
+	import { toggleTheme, updateToggleLabel } from '../scripts/theme';
+
+	const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+	if (button) {
+		updateToggleLabel(button);
+		button.addEventListener('click', () => {
+			toggleTheme();
+			updateToggleLabel(button);
+		});
+	}
+</script>
