@@ -1,0 +1,20 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { AUTHOR } from '../consts';
+---
+
+<Layout title="关于">
+	<h1 class="page-title">关于</h1>
+	<div class="prose">
+		<p>
+			这里是 {AUTHOR} 的个人博客。文章都在本站全文发布，不追热点，不写流水线式的「干货」总结。
+		</p>
+		<p>
+			你可以修改本页的 <code>src/pages/about.astro</code>，或在{' '}
+			<code>src/consts.ts</code> 里改站点名称与简介。
+		</p>
+		<p>
+			有想法欢迎来信（在关于页补上你的邮箱或社交链接即可）。
+		</p>
+	</div>
+</Layout>

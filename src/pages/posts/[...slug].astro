@@ -1,0 +1,42 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getCollection, render } from 'astro:content';
+import { formatDate } from '../../lib/date';
+
+export async function getStaticPaths() {
+	const posts = await getCollection('posts', ({ data }) => !data.draft);
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: { post },
+	}));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const updated = post.data.updatedDate;
+---
+
+<Layout title={post.data.title} description={post.data.description}>
+	<article>
+		<header class="article-header">
+			<h1>{post.data.title}</h1>
+			<p class="article-meta">
+				<time datetime={post.data.pubDate.toISOString()}>
+					{formatDate(post.data.pubDate)}
+				</time>
+				{updated && (
+					<>
+						{' · 更新于 '}
+						<time datetime={updated.toISOString()}>{formatDate(updated)}</time>
+					</>
+				)}
+			</p>
+		</header>
+		<div class="prose">
+			<Content />
+		</div>
+	</article>
+	<p class="article-meta" style="margin-top: 3rem;">
+		<a href="/">← 回到文章列表</a>
+	</p>
+</Layout>

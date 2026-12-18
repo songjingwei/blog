@@ -1,0 +1,29 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getCollection } from 'astro:content';
+import { formatDate } from '../lib/date';
+
+const posts = (await getCollection('posts', ({ data }) => !data.draft)).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<Layout>
+	{posts.length === 0 ? (
+		<p>还没有文章。在 <code>src/content/posts/</code> 新建 Markdown 即可。</p>
+	) : (
+		<ul class="post-list">
+			{posts.map((post) => (
+				<li>
+					<time datetime={post.data.pubDate.toISOString()}>
+						{formatDate(post.data.pubDate)}
+					</time>
+					<h2>
+						<a href={`/posts/${post.id}/`}>{post.data.title}</a>
+					</h2>
+					{post.data.description && <p>{post.data.description}</p>}
+				</li>
+			))}
+		</ul>
+	)}
+</Layout>
