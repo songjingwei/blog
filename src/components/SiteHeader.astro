@@ -1,0 +1,32 @@
+---
+import SiteSearch from './SiteSearch.astro';
+import ThemeToggle from './ThemeToggle.astro';
+import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+
+interface Props {
+	/** 为 true 时顶栏搜索框驱动 /search/ 即时结果 */
+	searchLive?: boolean;
+}
+
+const { searchLive = false } = Astro.props;
+const pathname = Astro.url.pathname;
+const onHome = pathname === '/' || pathname === '/index.html';
+---
+
+<header class="site-header">
+	<div class="site-header-row">
+		<div class="site-brand">
+			<p class="site-title">
+				<a href="/">{SITE_TITLE}</a>
+			</p>
+			{onHome && <p class="site-tagline">{SITE_DESCRIPTION}</p>}
+		</div>
+		<nav class="site-util" aria-label="站点链接">
+			<a href="/about/">关于</a>
+			<a href="/rss.xml">RSS</a>
+			<ThemeToggle />
+		</nav>
+	</div>
+	<SiteSearch live={searchLive} />
+</header>
+

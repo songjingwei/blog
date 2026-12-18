@@ -1,0 +1,33 @@
+---
+interface Props {
+	/** 搜索页用同一输入框做即时结果，其它页面提交后跳转 */
+	live?: boolean;
+}
+
+const { live = false } = Astro.props;
+---
+
+<form class="site-search" role="search" action="/search/" method="get">
+	<label for="site-search-input" class="visually-hidden">搜索文章</label>
+	<input
+		type="search"
+		name="q"
+		id="site-search-input"
+		class="site-search-input"
+		placeholder="搜索标题、摘要与正文…"
+		enterkeyhint="search"
+		autocomplete="off"
+		spellcheck="false"
+		data-search-live={live ? '' : undefined}
+	/>
+</form>
+
+<script>
+	const params = new URLSearchParams(window.location.search);
+	const q = params.get('q');
+	const input = document.getElementById('site-search-input');
+	if (input instanceof HTMLInputElement && q) {
+		input.value = q;
+	}
+</script>
+

@@ -2,25 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 ---
 
-<Layout title="搜索" description="在站内搜索文章标题、摘要与正文。">
-	<h1 class="page-title">搜索</h1>
-	<p class="search-hint">
-		支持标题、摘要、正文，以及文章的 <code>tags</code> / <code>keywords</code>；多个英文词需同时命中。
-	</p>
-
-	<label class="search-field">
-		<span class="visually-hidden">搜索</span>
-		<input
-			type="search"
-			name="q"
-			id="search-input"
-			class="search-input"
-			placeholder="输入关键词…"
-			autocomplete="off"
-			spellcheck="false"
-		/>
-	</label>
-
+<Layout title="搜索" description="在站内搜索文章标题、摘要与正文。" searchLive>
 	<p id="search-status" class="search-status" role="status" aria-live="polite"></p>
 	<ul id="search-results" class="search-results post-list" hidden></ul>
 </Layout>
@@ -34,7 +16,7 @@ import Layout from '../layouts/Layout.astro';
 	} from '../lib/search';
 	import { formatDate } from '../lib/date';
 
-	const input = document.getElementById('search-input');
+	const input = document.getElementById('site-search-input');
 	const status = document.getElementById('search-status');
 	const list = document.getElementById('search-results');
 
@@ -77,6 +59,13 @@ import Layout from '../layouts/Layout.astro';
 		}
 	}
 
+	function syncUrl(q: string) {
+		const url = new URL(window.location.href);
+		if (q) url.searchParams.set('q', q);
+		else url.searchParams.delete('q');
+		window.history.replaceState(null, '', url);
+	}
+
 	async function ensureIndex() {
 		if (documents || loadError) return documents;
 		setStatus('正在加载索引…');
@@ -92,8 +81,10 @@ import Layout from '../layouts/Layout.astro';
 
 	async function runSearch() {
 		const q = input.value.trim();
+		syncUrl(q);
+
 		if (!q) {
-			setStatus('');
+			setStatus('在顶栏输入词即可搜索；支持标题、摘要、正文与标签。');
 			renderResults([]);
 			return;
 		}
@@ -120,13 +111,7 @@ import Layout from '../layouts/Layout.astro';
 		}, 160);
 	});
 
-	const params = new URLSearchParams(window.location.search);
-	const initial = params.get('q');
-	if (initial) {
-		input.value = initial;
-		void runSearch();
-	}
-
+	void runSearch();
 	input.focus();
 </script>
 

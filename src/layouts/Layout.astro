@@ -1,14 +1,16 @@
 ---
 import '../styles/global.css';
-import ThemeToggle from '../components/ThemeToggle.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
 
 interface Props {
 	title?: string;
 	description?: string;
+	/** 搜索页：顶栏输入框即时出结果 */
+	searchLive?: boolean;
 }
 
-const { title, description = SITE_DESCRIPTION } = Astro.props;
+const { title, description = SITE_DESCRIPTION, searchLive = false } = Astro.props;
 const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 ---
 
@@ -37,19 +39,7 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 	</head>
 	<body>
 		<div class="site">
-			<header class="site-header">
-				<p class="site-title">
-					<a href="/">{SITE_TITLE}</a>
-				</p>
-				<p class="site-tagline">{SITE_DESCRIPTION}</p>
-				<nav class="site-nav" aria-label="主导航">
-					<a href="/">文章</a>
-					<a href="/search/">搜索</a>
-					<a href="/about/">关于</a>
-					<a href="/rss.xml">RSS</a>
-					<ThemeToggle />
-				</nav>
-			</header>
+			<SiteHeader searchLive={searchLive} />
 			<main>
 				<slot />
 			</main>
@@ -59,3 +49,4 @@ const pageTitle = title ? `${title} · ${SITE_TITLE}` : SITE_TITLE;
 		</div>
 	</body>
 </html>
+

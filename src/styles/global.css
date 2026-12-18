@@ -71,9 +71,22 @@ a:hover {
 }
 
 .site-header {
-	margin-bottom: 3rem;
+	margin-bottom: 2.5rem;
 	padding-bottom: 1.5rem;
 	border-bottom: 1px solid var(--border);
+}
+
+.site-header-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 0.75rem 1.5rem;
+}
+
+.site-brand {
+	flex: 1 1 12rem;
+	min-width: 0;
 }
 
 .site-title {
@@ -93,32 +106,67 @@ a:hover {
 	font-size: 0.95rem;
 	color: var(--muted);
 	font-weight: 400;
+	line-height: 1.5;
 }
 
-.site-nav {
-	margin-top: 1rem;
-	font-size: 0.9rem;
+.site-util {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.65rem 1rem;
+	font-size: 0.85rem;
+	padding-top: 0.15rem;
 }
 
-.site-nav a {
-	margin-right: 1.25rem;
+.site-util a {
+	color: var(--muted);
+	text-decoration: none;
+}
+
+.site-util a:hover {
+	color: var(--link);
+}
+
+.site-search {
+	margin-top: 1.25rem;
+}
+
+.site-search-input,
+.search-input {
+	width: 100%;
+	font: inherit;
+	font-size: 1rem;
+	padding: 0.55rem 0.65rem;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	color: var(--fg);
+	background: var(--bg);
+}
+
+.site-search-input:focus,
+.search-input:focus {
+	outline: 2px solid color-mix(in srgb, var(--link) 45%, transparent);
+	outline-offset: 2px;
+}
+
+.site-search-input::placeholder {
+	color: var(--muted);
+	opacity: 0.85;
 }
 
 .theme-toggle {
 	font: inherit;
-	font-size: 0.9rem;
-	color: var(--link);
+	font-size: inherit;
+	color: var(--muted);
 	background: none;
 	border: none;
 	padding: 0;
 	cursor: pointer;
-	text-decoration: underline;
-	text-decoration-thickness: 1px;
-	text-underline-offset: 0.15em;
+	text-decoration: none;
 }
 
 .theme-toggle:hover {
-	color: var(--link-hover);
+	color: var(--link);
 }
 
 .post-list {
@@ -252,36 +300,9 @@ a:hover {
 	font-size: 1.35rem;
 }
 
-.search-hint {
-	margin: 0 0 1.25rem;
-	font-size: 0.9rem;
-	color: var(--muted);
-}
-
-.search-field {
-	display: block;
-	margin-bottom: 0.75rem;
-}
-
-.search-input {
-	width: 100%;
-	font: inherit;
-	font-size: 1rem;
-	padding: 0.55rem 0.65rem;
-	border: 1px solid var(--border);
-	border-radius: 4px;
-	color: var(--fg);
-	background: var(--bg);
-}
-
-.search-input:focus {
-	outline: 2px solid color-mix(in srgb, var(--link) 45%, transparent);
-	outline-offset: 2px;
-}
-
 .search-status {
 	min-height: 1.5em;
-	margin: 0 0 1rem;
+	margin: 0 0 1.25rem;
 	font-size: 0.9rem;
 	color: var(--muted);
 }
