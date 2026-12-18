@@ -1,5 +1,7 @@
-/** 上线后把这里改成你的正式域名（RSS 等需要绝对 URL） */
-export const SITE_URL = 'https://example.com';
+/** 构建时优先用 astro.config 的 site（Cloudflare 可设环境变量 SITE_URL） */
+export const SITE_URL =
+	(typeof import.meta.env.SITE === 'string' && import.meta.env.SITE) ||
+	'https://example.com';
 
 export const SITE_TITLE = '随笔';
 export const SITE_DESCRIPTION =

@@ -36,11 +36,23 @@ bun astro dev --background
 3. 站点名、简介、作者：`src/consts.ts`
 4. 关于页：`src/pages/about.astro`
 
-## 部署（暂无自定义域名）
+## 部署：Cloudflare Pages（先用 `*.pages.dev`）
 
-1. `bun run build`，上传 `dist/` 到任意静态托管
-2. **Cloudflare Pages**：连接 Git 仓库，构建命令 `bun run build`，输出目录 `dist`
-3. 拿到临时 `*.pages.dev` 地址后，把 `src/consts.ts` 的 `SITE_URL` 和 `astro.config.mjs` 的 `site` 改成该地址
+1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages** → **Create** → **Pages** → **Connect to Git**
+2. 选仓库 `songjingwei/blog`，分支 `main`
+3. **Build settings**（建议）：
+   - **Framework preset**：`None` 或 `Astro`
+   - **Build command**：`bun install && bun run build`
+   - **Build output directory**：`dist`
+4. **Environment variables**（Production，变量在构建阶段生效）：
+   - `NODE_VERSION` = `22.23.4`（或依赖根目录 `.node-version`）
+   - `SITE_URL` = `https://<你的项目名>.pages.dev`（创建 Pages 时起的项目名，例如项目叫 `blog` 则为 `https://blog.pages.dev`）
+5. 保存并部署；访问地址即为 `https://<项目名>.pages.dev`
+6. 若首次没设 `SITE_URL`，部署成功后再补上该变量并 **Retry deployment**，RSS 的绝对链接才会正确
+
+以后买自定义域名时：在 Pages 里加 **Custom domain**，把 `SITE_URL` 改成新域名后重新部署即可。
+
+本地手动构建：`bun run build`，产物在 `dist/`。
 
 ## 前端框架
 
