@@ -27,6 +27,7 @@ import Layout from '../layouts/Layout.astro';
 
 <script>
 	import {
+		fetchSearchDocuments,
 		searchDocuments,
 		type SearchDocument,
 		type SearchResult,
@@ -80,9 +81,7 @@ import Layout from '../layouts/Layout.astro';
 		if (documents || loadError) return documents;
 		setStatus('正在加载索引…');
 		try {
-			const res = await fetch('/search-index.json');
-			if (!res.ok) throw new Error(String(res.status));
-			documents = (await res.json()) as SearchDocument[];
+			documents = await fetchSearchDocuments();
 			setStatus('');
 		} catch {
 			loadError = true;

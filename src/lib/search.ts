@@ -9,10 +9,24 @@ export type SearchDocument = {
 	keywords: string[];
 	url: string;
 	pubDate: string;
-	/** 标题 + 元数据 + 正文纯文本，用于匹配 */
-	text: string;
-	/** 仅正文纯文本，用于结果摘要 */
+	/** 正文纯文本（仅此一份，匹配字段在客户端拼接） */
 	body: string;
+};
+
+export type SearchIndexManifest = {
+	version: 1;
+	shards: SearchIndexShardRef[];
+};
+
+export type SearchIndexShardRef = {
+	year: number;
+	url: string;
+	count: number;
+};
+
+export type SearchIndexShard = {
+	year: number;
+	documents: SearchDocument[];
 };
 
 function normalizeLabels(values: string[] | undefined): string[] {
@@ -34,9 +48,6 @@ export function buildSearchDocuments(
 		const tags = normalizeLabels(post.data.tags);
 		const keywords = normalizeLabels(post.data.keywords);
 		const body = markdownToPlainText(post.body ?? '');
-		const text = [title, description, keywords.join(' '), tags.join(' '), body]
-			.filter(Boolean)
-			.join('\n');
 
 		return {
 			id: post.id,
@@ -46,10 +57,54 @@ export function buildSearchDocuments(
 			keywords,
 			url: `/posts/${post.id}/`,
 			pubDate: post.data.pubDate.toISOString(),
-			text,
 			body,
 		};
 	});
+}
+
+/** 搜索时拼接可匹配文本，避免在 JSON 里重复存正文 */
+export function documentSearchText(doc: SearchDocument): string {
+	return [
+		doc.title,
+		doc.description,
+		doc.keywords.join(' '),
+		doc.tags.join(' '),
+		doc.body,
+	]
+		.filter(Boolean)
+		.join('\n');
+}
+
+export function buildSearchManifest(
+	shards: { year: number; count: number }[],
+): SearchIndexManifest {
+	const sorted = [...shards].sort((a, b) => b.year - a.year);
+	return {
+		version: 1,
+		shards: sorted.map(({ year, count }) => ({
+			year,
+			count,
+			url: `/search-index/${year}.json`,
+		})),
+	};
+}
+
+export async function fetchSearchDocuments(): Promise<SearchDocument[]> {
+	const manifestRes = await fetch('/search-index.json');
+	if (!manifestRes.ok) throw new Error(String(manifestRes.status));
+	const manifest = (await manifestRes.json()) as SearchIndexManifest;
+
+	if (manifest.shards.length === 0) return [];
+
+	const shardPayloads = await Promise.all(
+		manifest.shards.map(async (shard) => {
+			const res = await fetch(shard.url);
+			if (!res.ok) throw new Error(String(res.status));
+			return (await res.json()) as SearchIndexShard;
+		}),
+	);
+
+	return shardPayloads.flatMap((shard) => shard.documents);
 }
 
 function normalizeForMatch(value: string): string {
@@ -70,7 +125,7 @@ function scoreDocument(doc: SearchDocument, terms: string[]): number {
 	const keywords = normalizeForMatch(doc.keywords.join(' '));
 	const tags = normalizeForMatch(doc.tags.join(' '));
 	const body = normalizeForMatch(doc.body);
-	const full = normalizeForMatch(doc.text);
+	const full = normalizeForMatch(documentSearchText(doc));
 
 	let score = 0;
 	for (const term of terms) {
@@ -120,10 +175,10 @@ export function searchDocuments(
 			const score = scoreDocument(doc, terms);
 			if (score === 0) return null;
 
+			const searchable = normalizeForMatch(documentSearchText(doc));
 			const highlightTerm =
-				terms.find((t) =>
-					normalizeForMatch(doc.text).includes(normalizeForMatch(t)),
-				) ?? rawQuery;
+				terms.find((t) => searchable.includes(normalizeForMatch(t))) ??
+				rawQuery;
 			const hitBody = terms.some((t) =>
 				normalizeForMatch(doc.body).includes(normalizeForMatch(t)),
 			);
