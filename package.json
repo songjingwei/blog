@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "cf:build": "bun install && astro build",
     "deploy:cf": "wrangler deploy",
     "preview": "astro preview",
     "astro": "astro"

@@ -59,12 +59,23 @@ bun astro dev --background
 | 构建命令 | `bun install && bun run build` |
 | **部署命令** | `bun run deploy:cf`（或 `npx wrangler deploy`）——**不要留空** |
 | 根目录 | **留空**（不要填 `/`、`dist`） |
-| 构建监视 · 包括路径 | **留空**（删掉 `*`，`*` 常导致保存失败） |
-| 构建监视 · 排除路径 | 可留空，或保留 `node_modules/**` |
+| 构建监视 · 包括路径 | **必须留空**（不要填 `*`、`src/**`、`dist/` —— 会 `Invalid request body`） |
+| 构建监视 · 排除路径 | **留空**（默认即可，不要手填一串路径） |
 
 仓库内已有 `wrangler.jsonc`（`name` 与项目名一致、`assets` → `./dist`）。
 
-若仍无法保存：到 **Workers 和 Pages → 创建 → Pages → 连接 Git** 新建一个 **Pages** 项目（不要选带 Wrangler 部署命令的 Worker 模板），只需 **构建命令 + 输出目录 `dist`**，无「部署命令」栏。
+若仍无法保存：见下文 **用 GitHub Actions 部署**（绕过控制台）。
+
+### 用 GitHub Actions 部署（控制台保存失败时）
+
+1. Cloudflare 控制台 → **我的个人资料 → API 令牌** → 创建令牌，权限含 **Account / Cloudflare Pages — Edit** 与 **Workers Scripts — Edit**（或直接用 Wrangler 模板）。
+2. 记下 **Account ID**（右侧概览）。
+3. GitHub 仓库 **Settings → Secrets and variables → Actions**：
+   - Secret：`CLOUDFLARE_API_TOKEN`
+   - Secret：`CLOUDFLARE_ACCOUNT_ID`
+   - Variables（可选）：`SITE_URL` = `https://jeevsong-blog.pages.dev`
+4. push 到 `main` 后 Actions 自动 `bun run build` + `wrangler deploy`（见 `.github/workflows/deploy-cloudflare.yml`）。
+5. Cloudflare 里可 **关闭** 该 Worker 的 Git 自动构建，避免和 Actions 重复部署。
 
 ### 部署阶段报 `assets` / `directory`
 
