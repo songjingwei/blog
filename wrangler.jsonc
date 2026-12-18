@@ -1,0 +1,9 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	// 须与 Cloudflare 项目名称一致（例如 jeevsong-blog）
+	"name": "jeevsong-blog",
+	"compatibility_date": "2026-12-16",
+	"assets": {
+		"directory": "./dist"
+	}
+}

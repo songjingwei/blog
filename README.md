@@ -50,6 +50,21 @@ bun astro dev --background
 5. 保存并部署；访问地址即为 `https://<项目名>.pages.dev`
 6. 若首次没设 `SITE_URL`，部署成功后再补上该变量并 **Retry deployment**，RSS 的绝对链接才会正确
 
+### 部署失败：`wrangler deploy` / `assets` / `directory`
+
+说明控制台在走 **Wrangler 部署**，但未指定静态目录。任选其一：
+
+**方式 A（推荐，纯 Pages）**
+- **构建命令**：`bun install && bun run build`
+- **输出目录**：`dist`
+- **部署命令留空**（不要填 `wrangler deploy`）
+
+**方式 B（必须用 Wrangler 时）**
+- 仓库已包含 `wrangler.jsonc`（`assets.directory` = `./dist`）
+- 将 `wrangler.jsonc` 里 `name` 改成与 CF 项目名一致（如 `jeevsong-blog`）
+- **构建命令**：`bun install && bun run build`
+- **部署命令**：`npx wrangler deploy`
+
 以后买自定义域名时：在 Pages 里加 **Custom domain**，把 `SITE_URL` 改成新域名后重新部署即可。
 
 本地手动构建：`bun run build`，产物在 `dist/`。
