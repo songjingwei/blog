@@ -15,8 +15,16 @@ title: 文章标题
 description: 一句话摘要（可选）
 pubDate: 2026-03-23
 draft: false
+tags:
+  - 生活
+  - 技术
+keywords:
+  - 可选同义词
 ---
 ```
+
+- `tags`：会显示在文章页，点击可到搜索；也参与排序。
+- `keywords`：不展示，适合缩写、别名，只进搜索索引。
 
 若还想藏着不写出去，把 `draft` 设为 `true` 即可。
 

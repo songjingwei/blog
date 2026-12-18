@@ -176,6 +176,26 @@ a:hover {
 	color: var(--muted);
 }
 
+.article-tags {
+	margin: 0.75rem 0 0;
+	font-size: 0.85rem;
+}
+
+.article-tags a {
+	display: inline-block;
+	margin: 0 0.5rem 0.35rem 0;
+	padding: 0.1em 0.45em;
+	color: var(--muted);
+	text-decoration: none;
+	border: 1px solid var(--border);
+	border-radius: 3px;
+}
+
+.article-tags a:hover {
+	color: var(--link);
+	border-color: color-mix(in srgb, var(--link) 40%, var(--border));
+}
+
 .prose h2 {
 	margin-top: 2rem;
 	font-size: 1.2rem;
@@ -230,4 +250,54 @@ a:hover {
 .page-title {
 	margin: 0 0 1.5rem;
 	font-size: 1.35rem;
+}
+
+.search-hint {
+	margin: 0 0 1.25rem;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+.search-field {
+	display: block;
+	margin-bottom: 0.75rem;
+}
+
+.search-input {
+	width: 100%;
+	font: inherit;
+	font-size: 1rem;
+	padding: 0.55rem 0.65rem;
+	border: 1px solid var(--border);
+	border-radius: 4px;
+	color: var(--fg);
+	background: var(--bg);
+}
+
+.search-input:focus {
+	outline: 2px solid color-mix(in srgb, var(--link) 45%, transparent);
+	outline-offset: 2px;
+}
+
+.search-status {
+	min-height: 1.5em;
+	margin: 0 0 1rem;
+	font-size: 0.9rem;
+	color: var(--muted);
+}
+
+.search-results[hidden] {
+	display: none;
+}
+
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip: rect(0, 0, 0, 0);
+	white-space: nowrap;
+	border: 0;
 }

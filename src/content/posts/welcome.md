@@ -3,6 +3,9 @@ title: 开博记
 description: 在这间小小的自留地里，先放一句 hello。
 pubDate: 2026-12-18
 draft: false
+tags:
+  - 随笔
+  - 开博
 ---
 
 我们正被 AI 淹没！ 文字、图片、视频......

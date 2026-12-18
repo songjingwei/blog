@@ -14,6 +14,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 const updated = post.data.updatedDate;
+const tags = post.data.tags ?? [];
 ---
 
 <Layout title={post.data.title} description={post.data.description}>
@@ -31,6 +32,13 @@ const updated = post.data.updatedDate;
 					</>
 				)}
 			</p>
+			{tags.length > 0 && (
+				<p class="article-tags">
+					{tags.map((tag) => (
+						<a href={`/search/?q=${encodeURIComponent(tag)}`}>{tag}</a>
+					))}
+				</p>
+			)}
 		</header>
 		<div class="prose">
 			<Content />
@@ -40,3 +48,4 @@ const updated = post.data.updatedDate;
 		<a href="/">← 回到文章列表</a>
 	</p>
 </Layout>
+

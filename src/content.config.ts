@@ -9,6 +9,10 @@ const posts = defineCollection({
 		pubDate: z.coerce.date(),
 		updatedDate: z.coerce.date().optional(),
 		draft: z.boolean().default(false),
+		/** 可见分类，会出现在文章页并参与搜索 */
+		tags: z.array(z.string()).optional(),
+		/** 不展示；同义词、缩写等，仅参与搜索 */
+		keywords: z.array(z.string()).optional(),
 	}),
 });
 

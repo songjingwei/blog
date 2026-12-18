@@ -1,0 +1,133 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout title="搜索" description="在站内搜索文章标题、摘要与正文。">
+	<h1 class="page-title">搜索</h1>
+	<p class="search-hint">
+		支持标题、摘要、正文，以及文章的 <code>tags</code> / <code>keywords</code>；多个英文词需同时命中。
+	</p>
+
+	<label class="search-field">
+		<span class="visually-hidden">搜索</span>
+		<input
+			type="search"
+			name="q"
+			id="search-input"
+			class="search-input"
+			placeholder="输入关键词…"
+			autocomplete="off"
+			spellcheck="false"
+		/>
+	</label>
+
+	<p id="search-status" class="search-status" role="status" aria-live="polite"></p>
+	<ul id="search-results" class="search-results post-list" hidden></ul>
+</Layout>
+
+<script>
+	import {
+		searchDocuments,
+		type SearchDocument,
+		type SearchResult,
+	} from '../lib/search';
+	import { formatDate } from '../lib/date';
+
+	const input = document.getElementById('search-input');
+	const status = document.getElementById('search-status');
+	const list = document.getElementById('search-results');
+
+	if (!(input instanceof HTMLInputElement) || !status || !list) {
+		throw new Error('搜索页初始化失败');
+	}
+
+	let documents: SearchDocument[] | null = null;
+	let loadError = false;
+
+	function setStatus(message: string) {
+		status.textContent = message;
+	}
+
+	function renderResults(results: SearchResult[]) {
+		list.innerHTML = '';
+		if (results.length === 0) {
+			list.hidden = true;
+			return;
+		}
+
+		list.hidden = false;
+		for (const item of results) {
+			const li = document.createElement('li');
+			const time = document.createElement('time');
+			time.dateTime = item.pubDate;
+			time.textContent = formatDate(new Date(item.pubDate));
+
+			const h2 = document.createElement('h2');
+			const a = document.createElement('a');
+			a.href = item.url;
+			a.textContent = item.title;
+			h2.append(a);
+
+			const p = document.createElement('p');
+			p.textContent = item.snippet;
+
+			li.append(time, h2, p);
+			list.append(li);
+		}
+	}
+
+	async function ensureIndex() {
+		if (documents || loadError) return documents;
+		setStatus('正在加载索引…');
+		try {
+			const res = await fetch('/search-index.json');
+			if (!res.ok) throw new Error(String(res.status));
+			documents = (await res.json()) as SearchDocument[];
+			setStatus('');
+		} catch {
+			loadError = true;
+			setStatus('索引加载失败，请稍后刷新再试。');
+		}
+		return documents;
+	}
+
+	async function runSearch() {
+		const q = input.value.trim();
+		if (!q) {
+			setStatus('');
+			renderResults([]);
+			return;
+		}
+
+		const docs = await ensureIndex();
+		if (!docs) return;
+
+		const results = searchDocuments(docs, q);
+		if (results.length === 0) {
+			setStatus(`没有找到与「${q}」相关的文章。`);
+			renderResults([]);
+			return;
+		}
+
+		setStatus(`找到 ${results.length} 篇相关文章`);
+		renderResults(results);
+	}
+
+	let debounce: number | undefined;
+	input.addEventListener('input', () => {
+		window.clearTimeout(debounce);
+		debounce = window.setTimeout(() => {
+			void runSearch();
+		}, 160);
+	});
+
+	const params = new URLSearchParams(window.location.search);
+	const initial = params.get('q');
+	if (initial) {
+		input.value = initial;
+		void runSearch();
+	}
+
+	input.focus();
+</script>
+
