@@ -64,19 +64,6 @@ bun astro dev --background
 
 仓库内已有 `wrangler.jsonc`（`name` 与项目名一致、`assets` → `./dist`）。
 
-若仍无法保存：见下文 **用 GitHub Actions 部署**（绕过控制台）。
-
-### 用 GitHub Actions 部署（控制台保存失败时）
-
-1. Cloudflare 控制台 → **我的个人资料 → API 令牌** → 创建令牌，权限含 **Account / Cloudflare Pages — Edit** 与 **Workers Scripts — Edit**（或直接用 Wrangler 模板）。
-2. 记下 **Account ID**（右侧概览）。
-3. GitHub 仓库 **Settings → Secrets and variables → Actions**：
-   - Secret：`CLOUDFLARE_API_TOKEN`
-   - Secret：`CLOUDFLARE_ACCOUNT_ID`
-   - Variables（可选）：`SITE_URL` = `https://jeevsong-blog.pages.dev`
-4. push 到 `main` 后 Actions 自动 `bun run build` + `wrangler deploy`（见 `.github/workflows/deploy-cloudflare.yml`）。
-5. Cloudflare 里可 **关闭** 该 Worker 的 Git 自动构建，避免和 Actions 重复部署。
-
 ### 部署阶段报 `assets` / `directory`
 
 构建已成功、部署失败时：确认已 `push` 含 `wrangler.jsonc` 的代码，且部署命令为 `bun run deploy:cf`。
